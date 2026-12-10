@@ -12,7 +12,10 @@ from accounts.models import User
 from events.models import Category, Comment, Event, Like
 from registrations.models import Registration
 
-DEMO_PASSWORD, ADMIN_PASSWORD = "Demo12345!", "Admin12345!"
+import os
+
+DEMO_PASSWORD = os.environ.get("SEED_DEMO_PASSWORD", "Demo12345!")
+ADMIN_PASSWORD = os.environ.get("SEED_ADMIN_PASSWORD", "Admin12345!")
 BANNER_DIR = Path(settings.BASE_DIR) / "static" / "img" / "banners"
 
 ORGANIZERS = [
