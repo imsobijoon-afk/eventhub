@@ -1,0 +1,21 @@
+{% load jalali %}
+<article class="card event-card">
+  {% if e.poster %}<img class="poster" src="{{ e.poster.url }}" alt="بنر {{ e.title }}" loading="lazy" decoding="async">
+  {% else %}<div class="poster ph k-{{ e.kind }}">ایونت‌هاب</div>{% endif %}
+  <div class="body">
+    <div class="row spread">
+      <span class="badge">{{ e.get_kind_display }}</span>
+      {% include "_status.html" %}
+    </div>
+    <h3><a href="{{ e.get_absolute_url }}">{{ e.title }}</a></h3>
+    <div class="meta">برگزارکننده: {{ e.organizer.display_name }}</div>
+    <div class="meta">زمان: {{ e.start_at|jdatetime }}</div>
+    <div class="meta">مکان: {{ e.location }}</div>
+    <div class="meta">ظرفیت: {{ e.reg_count|fa }} از {{ e.capacity|fa }} نفر</div>
+    <div class="card-foot">
+      <span class="price">{{ e.price|toman }}</span>
+      <span class="meta">پسند {{ e.like_count|fa }}</span>
+    </div>
+    {% include "_join.html" %}
+  </div>
+</article>

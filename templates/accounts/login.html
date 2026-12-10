@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}ورود{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h2>ورود به حساب</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "_form.html" %}
+    <button class="btn block" type="submit">ورود</button>
+  </form>
+  <p class="muted">حساب ندارید؟ <a href="{% url 'accounts:signup' %}">ثبت‌نام کنید</a></p>
+</div>
+{% endblock %}

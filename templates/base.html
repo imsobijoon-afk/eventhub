@@ -1,0 +1,94 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}رویدادها{% endblock %} | ایونت‌هاب</title>
+  <link rel="preload" href="{% static 'fonts/Vazirmatn.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="{% url 'events:list' %}">ایونت‌هاب</a>
+    <input type="checkbox" id="nav-toggle" hidden>
+    <label for="nav-toggle" class="nav-btn">منو</label>
+    <nav>
+      <a href="{% url 'events:list' %}">رویدادها</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'registrations:mine' %}">ثبت‌نام‌های من</a>
+        <a href="{% url 'events:favorites' %}">علاقه‌مندی‌ها</a>
+        {% if user.is_organizer_role %}
+          <a href="{% url 'events:dashboard' %}">داشبورد</a>
+          <a href="{% url 'events:create' %}">+ رویداد جدید</a>
+        {% endif %}
+        {% if user.is_admin_role %}<a href="{% url 'accounts:user_list' %}">کاربران</a>{% endif %}
+        <form class="inline" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linklike" type="submit">خروج</button></form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">ورود</a>
+        <a class="btn small" href="{% url 'accounts:signup' %}">ثبت‌نام</a>
+      {% endif %}
+      <details class="pop-wrap help-menu">
+        <summary class="help-btn" title="منو" aria-label="منو">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </summary>
+        <div class="pop help-pop">
+          {% if user.is_authenticated %}
+          <a class="help-item" href="{% url 'accounts:profile' %}">
+            <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <span class="txt"><b>{{ user.display_name }}</b><small>ورود به پروفایل</small></span>
+          </a>
+          <div class="help-sep"></div>
+          {% endif %}
+          <div class="help-title">راهنما و پشتیبانی</div>
+          <a class="help-item" href="{% url 'faq' %}">
+            <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+            <span class="txt"><b>سوالات متداول</b><small>پاسخ سریع به پرسش‌های رایج</small></span>
+          </a>
+          <a class="help-item" href="{% url 'support:contact' %}">
+            <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span class="txt"><b>تماس با ما</b><small>ثبت تیکت پشتیبانی</small></span>
+          </a>
+          {% if user.is_authenticated %}
+          <a class="help-item" href="{% url 'support:mine' %}">
+            <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            <span class="txt"><b>تیکت‌های من</b><small>پیگیری وضعیت و پاسخ پشتیبانی</small></span>
+          </a>
+          {% endif %}
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% for message in messages %}
+    <div class="alert {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-foot">
+  <div class="container foot-grid">
+    <div>
+      <div class="brand">ایونت‌هاب</div>
+      <p class="muted">سامانه مدیریت رویداد، کارگاه، دوره‌های آموزشی و سمینار؛ برای برگزارکنندگان و شرکت‌کنندگان.</p>
+    </div>
+    <div>
+      <h4>دسترسی سریع</h4>
+      <a href="{% url 'events:list' %}">رویدادها</a>
+      <a href="{% url 'faq' %}">سوالات متداول</a>
+      {% if user.is_authenticated %}<a href="{% url 'registrations:mine' %}">ثبت‌نام‌های من</a>{% else %}<a href="{% url 'accounts:signup' %}">ساخت حساب کاربری</a>{% endif %}
+    </div>
+    <div>
+      <h4>تماس با ما</h4>
+      <a href="{% url 'support:contact' %}">ارسال پیام به پشتیبانی</a>
+      {% if user.is_authenticated %}<a href="{% url 'support:mine' %}">پیگیری تیکت‌ها</a>{% endif %}
+      <a href="mailto:eventhub724@gmail.com">eventhub724@gmail.com</a>
+    </div>
+  </div>
+  <div class="container foot-bottom">تمامی حقوق محفوظ است © ایونت‌هاب</div>
+</footer>
+</body>
+</html>

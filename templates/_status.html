@@ -1,0 +1,4 @@
+{% if e.status == 'cancelled' %}<span class="badge cancelled">لغو شده</span>
+{% elif e.is_past %}<span class="badge past">برگزار شده</span>
+{% elif e.status == 'full' %}<span class="badge full">تکمیل ظرفیت</span>
+{% else %}<span class="badge active">فعال</span>{% endif %}

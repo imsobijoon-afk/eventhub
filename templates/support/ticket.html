@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}تیکت {{ ticket.ticket_no }}{% endblock %}
+{% block content %}
+<div class="ticket-wrap">
+  <div class="card ticket-card">
+    <div class="ticket-no">
+      <span>شماره تیکت</span>
+      <strong class="ltr">{{ ticket.ticket_no }}</strong>
+    </div>
+    <div class="row spread">
+      <span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+      <span class="meta">ثبت‌شده در {{ ticket.created_at|jdatetime }}</span>
+    </div>
+    <h2>{{ ticket.subject }}</h2>
+    <div class="ticket-msg">{{ ticket.message|linebreaksbr }}</div>
+    {% if ticket.reply %}
+      <div class="support-reply">
+        <div class="who">پاسخ پشتیبانی</div>
+        <div>{{ ticket.reply|linebreaksbr }}</div>
+      </div>
+    {% else %}
+      <div class="hint">پیام شما ثبت شده و در انتظار پاسخ پشتیبانی است. تا زمان پاسخ، وضعیت این تیکت همین‌جا به‌روز می‌شود.</div>
+    {% endif %}
+    <div class="row"><a class="btn secondary" href="{% url 'support:mine' %}">همه‌ی تیکت‌های من</a></div>
+  </div>
+</div>
+{% endblock %}

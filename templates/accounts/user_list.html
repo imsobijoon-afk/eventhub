@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}مدیریت کاربران{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>مدیریت کاربران و نقش‌ها</h1>
+  <form method="get" class="row"><input type="search" name="q" value="{{ q }}" placeholder="جستجوی نام، نام کاربری، ایمیل"><button class="btn secondary">جستجو</button></form>
+</div>
+<div class="table-wrap">
+<table class="stack">
+  <thead><tr><th>نام</th><th>نام کاربری</th><th>ایمیل</th><th>عضویت</th><th>نقش</th></tr></thead>
+  <tbody>
+  {% for u in page %}
+    <tr>
+      <td>{{ u.display_name }}</td>
+      <td class="ltr">{{ u.username }}</td>
+      <td class="ltr">{{ u.email }}</td>
+      <td>{{ u.date_joined|jshort }}</td>
+      <td>
+        {% if u == user or u.is_superuser %}
+          <span class="badge">{{ u.get_role_display }}</span>
+        {% else %}
+          <form method="post" action="{% url 'accounts:user_set_role' u.pk %}" class="row">
+            {% csrf_token %}
+            <select name="role" style="width:auto">
+              {% for value, label in roles %}<option value="{{ value }}" {% if u.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn small secondary">ثبت</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "_pagination.html" with querystring="" %}
+{% endblock %}

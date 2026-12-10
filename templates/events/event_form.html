@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h2>{{ title }}</h2>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "_form.html" %}
+    <div class="row">
+      <button class="btn" type="submit">ذخیره</button>
+      <a class="btn secondary" href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'events:list' %}{% endif %}">انصراف</a>
+    </div>
+  </form>
+  <p class="help" style="margin-top:1rem">تاریخ و ساعت را با انتخابگر مرورگر وارد کنید (ساعت به وقت تهران است).</p>
+</div>
+{% endblock %}

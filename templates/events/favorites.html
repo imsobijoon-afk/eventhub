@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}علاقه‌مندی‌ها{% endblock %}
+{% block content %}
+<div class="page-head"><h1>رویدادهای مورد علاقه</h1></div>
+{% if events %}
+  <div class="grid cols-3">{% for e in events %}{% include "_event_card.html" %}{% endfor %}</div>
+{% else %}
+  <div class="card empty">هنوز رویدادی را به علاقه‌مندی‌ها اضافه نکرده‌اید.</div>
+{% endif %}
+{% endblock %}

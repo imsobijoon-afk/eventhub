@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="detail">
+  <section>
+    {% if event.poster %}<img class="poster" src="{{ event.poster.url }}" alt="پوستر {{ event.title }}">
+    {% else %}<div class="poster ph k-{{ event.kind }}" style="border-radius:14px;margin-bottom:1rem">ایونت‌هاب</div>{% endif %}
+
+    <div class="row">
+      <span class="badge">{{ event.get_kind_display }}</span>
+      {% if event.category %}<span class="badge">{{ event.category }}</span>{% endif %}
+      {% include "_status.html" with e=event %}
+    </div>
+    <h1 style="margin-top:.5rem">{{ event.title }}</h1>
+    <div class="card"><div class="description">{{ event.description }}</div></div>
+
+    <div class="card" id="comments" style="margin-top:1.2rem">
+      <h2>پرسش و پاسخ / نظرات ({{ comments|length|fa }})</h2>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'events:comment_add' event.pk %}">
+          {% csrf_token %}
+          {{ comment_form.body }}
+          <div style="margin-top:.5rem"><button class="btn" type="submit">ارسال</button></div>
+        </form>
+      {% else %}
+        <p class="muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">وارد شوید</a> تا نظر یا پرسش خود را بنویسید.</p>
+      {% endif %}
+      {% for c in comments %}
+        <div class="comment">
+          <div class="row spread">
+            <span class="who">{{ c.user.display_name }}
+              {% if c.user_id == event.organizer_id %}<span class="badge">برگزارکننده</span>{% endif %}
+              <span class="muted">· {{ c.created_at|jdatetime }}</span></span>
+            {% if user == c.user or can_manage %}
+              <form class="inline" method="post" action="{% url 'events:comment_delete' c.pk %}" data-confirm="این نظر حذف شود؟">{% csrf_token %}<button class="linklike" type="submit">حذف</button></form>
+            {% endif %}
+          </div>
+          <div>{{ c.body|linebreaksbr }}</div>
+          {% for r in c.replies.all %}
+            <div class="reply">
+              <div class="row spread">
+                <span class="who">{{ r.user.display_name }}
+                  {% if r.user_id == event.organizer_id %}<span class="badge">برگزارکننده</span>{% endif %}
+                  <span class="muted">· {{ r.created_at|jdatetime }}</span></span>
+                {% if user == r.user or can_manage %}
+                  <form class="inline" method="post" action="{% url 'events:comment_delete' r.pk %}" data-confirm="این پاسخ حذف شود؟">{% csrf_token %}<button class="linklike" type="submit">حذف</button></form>
+                {% endif %}
+              </div>
+              <div>{{ r.body|linebreaksbr }}</div>
+            </div>
+          {% endfor %}
+          {% if user.is_authenticated %}
+            <details>
+              <summary>پاسخ</summary>
+              <form method="post" action="{% url 'events:comment_add' event.pk %}" style="margin-top:.5rem">
+                {% csrf_token %}
+                <input type="hidden" name="parent" value="{{ c.pk }}">
+                <textarea name="body" rows="2" required></textarea>
+                <button class="btn small" type="submit" style="margin-top:.4rem">ارسال پاسخ</button>
+              </form>
+            </details>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="muted">هنوز نظری ثبت نشده است.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="card">
+    <ul class="info-list">
+      <li><span>شروع</span><span>{{ event.start_at|jdatetime }}</span></li>
+      <li><span>پایان</span><span>{{ event.end_at|jdatetime }}</span></li>
+      <li><span>مکان</span><span>{{ event.location }}</span></li>
+      <li><span>برگزارکننده</span><span>{{ event.organizer.display_name }}</span></li>
+      <li><span>هزینه</span><span class="price">{{ event.price|toman }}</span></li>
+      <li><span>ظرفیت</span><span>{{ event.reg_count|fa }} از {{ event.capacity|fa }}</span></li>
+    </ul>
+    <div class="progress {% if event.fill_percent >= 85 %}hot{% endif %}"><i style="width:{{ event.fill_percent }}%"></i></div>
+
+    {% if user.is_authenticated %}
+      {% if registration and registration.is_confirmed %}
+        <div class="alert success">شما در این رویداد ثبت‌نام کرده‌اید.</div>
+        <a class="btn block" href="{{ registration.get_ticket_url }}">مشاهده بلیت و QR Code</a>
+        {% if not event.is_past %}
+          <form method="post" action="{% url 'registrations:cancel' event.pk %}" data-confirm="ثبت‌نام شما لغو شود؟" style="margin-top:.6rem">
+            {% csrf_token %}<button class="btn danger block" type="submit">لغو ثبت‌نام</button>
+          </form>
+        {% endif %}
+      {% elif event.is_cancelled %}
+        <div class="alert error">این رویداد لغو شده است.</div>
+      {% elif event.is_past %}
+        <div class="alert info">این رویداد برگزار شده است.</div>
+      {% elif event.is_full %}
+        <div class="alert warning">ظرفیت تکمیل شده است.</div>
+      {% else %}
+        <form method="post" action="{% url 'registrations:register' event.pk %}">
+          {% csrf_token %}<button class="btn ok block" type="submit">ثبت‌نام در این رویداد ({{ event.seats_left|fa }} جای خالی)</button>
+        </form>
+      {% endif %}
+
+      <form method="post" action="{% url 'events:like' event.pk %}" style="margin-top:.6rem">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn secondary block" type="submit">{% if liked %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %} ({{ event.like_count|fa }})</button>
+      </form>
+    {% else %}
+      <a class="btn block" href="{% url 'accounts:login' %}?next={{ request.path }}">برای ثبت‌نام وارد شوید</a>
+    {% endif %}
+
+    {% if can_manage %}
+      <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
+      <h3>مدیریت رویداد</h3>
+      <div class="grid" style="gap:.5rem">
+        <a class="btn secondary block" href="{% url 'registrations:attendees' event.pk %}">شرکت‌کنندگان و ورود (QR)</a>
+        <a class="btn secondary block" href="{% url 'events:update' event.pk %}">ویرایش</a>
+        <form method="post" action="{% url 'events:set_status' event.pk %}" {% if not event.is_cancelled %}data-confirm="رویداد لغو و به ثبت‌نام‌شدگان ایمیل ارسال شود؟"{% endif %}>
+          {% csrf_token %}
+          {% if event.is_cancelled %}<input type="hidden" name="action" value="activate"><button class="btn ok block" type="submit">فعال‌سازی مجدد</button>
+          {% else %}<input type="hidden" name="action" value="cancel"><button class="btn danger block" type="submit">لغو رویداد</button>{% endif %}
+        </form>
+        <a class="btn danger block" href="{% url 'events:delete' event.pk %}">حذف</a>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

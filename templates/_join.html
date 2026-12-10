@@ -1,0 +1,18 @@
+<div class="join">
+{% if e.is_cancelled %}
+  <button class="btn block" type="button" disabled>لغو شده</button>
+{% elif e.is_past %}
+  <button class="btn block" type="button" disabled>برگزار شده</button>
+{% elif e.pk in my_ids %}
+  <a class="btn ok block" href="{% url 'registrations:mine' %}">ثبت‌نام شما انجام شده است</a>
+{% elif e.is_full %}
+  <button class="btn block" type="button" disabled>ظرفیت تکمیل است</button>
+{% elif user.is_authenticated %}
+  <form method="post" action="{% url 'registrations:register' e.pk %}">
+    {% csrf_token %}
+    <button class="btn block join-open" type="submit">شرکت در رویداد</button>
+  </form>
+{% else %}
+  <a class="btn block" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">ورود برای شرکت در رویداد</a>
+{% endif %}
+</div>

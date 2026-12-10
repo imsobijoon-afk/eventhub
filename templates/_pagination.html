@@ -1,0 +1,8 @@
+{% load jalali %}
+{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+  {% if page.has_previous %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+  <span class="current">{{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+  {% if page.has_next %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">بعدی</a>{% endif %}
+</div>
+{% endif %}

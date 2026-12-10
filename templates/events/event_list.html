@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}رویدادها{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>رویدادهای پیش رو را پیدا کنید</h1>
+    <p>کارگاه، دوره، وبینار و سمینار؛ یک‌جا و با چند کلیک ثبت‌نام کنید.</p>
+  </div>
+  {% if user.is_organizer_role %}<a class="btn hero-btn" href="{% url 'events:create' %}">+ رویداد جدید</a>{% endif %}
+  <a class="hero-arrow" href="#events-list" aria-label="رفتن به لیست رویدادها">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+  </a>
+</section>
+
+<form method="get" class="listing" id="events-list">
+  <div class="tools">
+    <details class="pop-wrap" {% if filters.q %}open{% endif %}>
+      <summary class="tool-btn" title="جستجو" aria-label="جستجو">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </summary>
+      <div class="pop pop-search">
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="عنوان، توضیحات یا مکان">
+      </div>
+    </details>
+
+    <details class="pop-wrap">
+      <summary class="tool-btn" title="فیلتر" aria-label="فیلتر">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="pop pop-filter">
+        <details class="acc" {% if filters.category %}open{% endif %}>
+          <summary>دسته‌بندی</summary>
+          <div class="acc-body">
+            <label class="opt"><input type="radio" name="category" value="" {% if not filters.category %}checked{% endif %}> همه</label>
+            {% for c in categories %}
+              <label class="opt"><input type="radio" name="category" value="{{ c.pk }}" {% if filters.category == c.pk|stringformat:"s" %}checked{% endif %}> {{ c.name }}</label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="acc" {% if filters.kind %}open{% endif %}>
+          <summary>نوع رویداد</summary>
+          <div class="acc-body">
+            <label class="opt"><input type="radio" name="kind" value="" {% if not filters.kind %}checked{% endif %}> همه</label>
+            {% for v, l in kinds %}
+              <label class="opt"><input type="radio" name="kind" value="{{ v }}" {% if filters.kind == v %}checked{% endif %}> {{ l }}</label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="acc" {% if filters.status %}open{% endif %}>
+          <summary>وضعیت</summary>
+          <div class="acc-body">
+            <label class="opt"><input type="radio" name="status" value="" {% if not filters.status %}checked{% endif %}> همه</label>
+            {% for v, l in statuses %}
+              <label class="opt"><input type="radio" name="status" value="{{ v }}" {% if filters.status == v %}checked{% endif %}> {{ l }}</label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>زمان برگزاری</summary>
+          <div class="acc-body">
+            <label class="opt"><input type="radio" name="when" value="upcoming" {% if filters.when == 'upcoming' %}checked{% endif %}> پیش رو</label>
+            <label class="opt"><input type="radio" name="when" value="past" {% if filters.when == 'past' %}checked{% endif %}> برگزار شده</label>
+            <label class="opt"><input type="radio" name="when" value="all" {% if filters.when == 'all' %}checked{% endif %}> همه</label>
+          </div>
+        </details>
+
+        <details class="acc" {% if filters.free == '1' %}open{% endif %}>
+          <summary>هزینه</summary>
+          <div class="acc-body">
+            <label class="opt"><input type="checkbox" name="free" value="1" {% if filters.free == '1' %}checked{% endif %}> فقط رایگان</label>
+          </div>
+        </details>
+
+        <div class="filter-actions">
+          <button class="btn" type="submit">اعمال</button>
+          <a class="reset" href="{% url 'events:list' %}">پاک کردن همه</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</form>
+
+{% if page %}
+  <div class="grid cols-3">
+    {% for e in page %}{% include "_event_card.html" %}{% endfor %}
+  </div>
+  {% include "_pagination.html" %}
+{% else %}
+  <div class="card empty">رویدادی با این مشخصات پیدا نشد.</div>
+{% endif %}
+{% endblock %}

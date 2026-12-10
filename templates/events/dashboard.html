@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if is_admin %}داشبورد مدیریتی (کل سامانه){% else %}داشبورد برگزارکننده{% endif %}</h1>
+  <a class="btn" href="{% url 'events:create' %}">+ رویداد جدید</a>
+</div>
+
+<div class="grid cols-4">
+  <div class="card stat"><div class="n">{{ stats.events_total|fa }}</div><div class="l">کل رویدادها</div></div>
+  <div class="card stat"><div class="n">{{ stats.events_upcoming|fa }}</div><div class="l">رویدادهای پیش رو</div></div>
+  <div class="card stat"><div class="n">{{ stats.regs_total|fa }}</div><div class="l">کل ثبت‌نام‌ها</div></div>
+  <div class="card stat"><div class="n">{{ stats.regs_upcoming|fa }}</div><div class="l">ثبت‌نام در رویدادهای آینده</div></div>
+  <div class="card stat"><div class="n">{{ stats.fill_rate|fa }}٪</div><div class="l">میانگین پرشدن ظرفیت (آینده)</div></div>
+  <div class="card stat"><div class="n">{{ stats.checked_in|fa }}</div><div class="l">حضور ثبت‌شده</div></div>
+  <div class="card stat"><div class="n">{{ stats.events_cancelled|fa }}</div><div class="l">رویداد لغوشده</div></div>
+  {% if is_admin %}
+  <div class="card stat">
+    <div class="l" style="text-align:right">کاربران به تفکیک نقش</div>
+    {% for label, n in users_by_role.items %}<div class="row spread"><span>{{ label }}</span><b>{{ n|fa }}</b></div>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid cols-2" style="margin-top:1.1rem">
+  <div class="card">
+    <h3>پرثبت‌نام‌ترین رویدادها</h3>
+    {% for e in top_events %}
+      <div class="bar-row">
+        <span class="lbl"><a href="{{ e.get_absolute_url }}">{{ e.title }}</a></span>
+        <div class="track"><i style="width:{{ e.fill_percent }}%"></i></div>
+        <span>{{ e.reg_count|fa }} از {{ e.capacity|fa }}</span>
+      </div>
+    {% empty %}<p class="muted">داده‌ای نیست.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3>ثبت‌نام به تفکیک دسته‌بندی</h3>
+    {% for row in by_category %}
+      <div class="bar-row">
+        <span class="lbl">{{ row.name }}</span>
+        <div class="track"><i style="width:{% widthratio row.n by_category.0.n 100 %}%"></i></div>
+        <span>{{ row.n|fa }}</span>
+      </div>
+    {% empty %}<p class="muted">داده‌ای نیست.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.1rem">
+  <h3>روند ثبت‌نام ۱۴ روز اخیر</h3>
+  <div class="spark">
+    {% for d in daily %}
+      <div title="{{ d.day|jdate }}: {{ d.n }}"><b style="height:{{ d.pct }}%"></b>{{ d.n|fa }}</div>
+    {% endfor %}
+  </div>
+</div>
+
+<h2 style="margin-top:1.6rem">{% if is_admin %}آخرین رویدادها{% else %}رویدادهای من{% endif %}</h2>
+<div class="table-wrap">
+<table class="stack">
+  <thead><tr><th>عنوان</th><th>زمان</th><th>وضعیت</th><th>ثبت‌نام</th><th>عملیات</th></tr></thead>
+  <tbody>
+  {% for e in my_events %}
+    <tr>
+      <td><a href="{{ e.get_absolute_url }}">{{ e.title }}</a></td>
+      <td>{{ e.start_at|jdatetime }}</td>
+      <td>{% include "_status.html" %}</td>
+      <td>{{ e.reg_count|fa }} از {{ e.capacity|fa }}</td>
+      <td class="row">
+        <a class="btn small secondary" href="{% url 'registrations:attendees' e.pk %}">شرکت‌کنندگان</a>
+        <a class="btn small secondary" href="{% url 'registrations:attendees_csv' e.pk %}">CSV</a>
+        <a class="btn small secondary" href="{% url 'events:update' e.pk %}">ویرایش</a>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="muted">رویدادی ثبت نشده است.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

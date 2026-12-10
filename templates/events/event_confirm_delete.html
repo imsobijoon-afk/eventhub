@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}حذف رویداد{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h2>حذف «{{ event.title }}»</h2>
+  {% if reg_count %}<div class="alert warning">{{ reg_count|fa }} ثبت‌نام فعال دارد و با حذف، همه ثبت‌نام‌ها و نظرات هم پاک می‌شوند. اگر می‌خواهید فقط اطلاع‌رسانی شود، به‌جای حذف «لغو رویداد» را بزنید.</div>{% endif %}
+  <p>این عمل قابل بازگشت نیست. مطمئن هستید؟</p>
+  <form method="post" class="row">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">بله، حذف شود</button>
+    <a class="btn secondary" href="{{ event.get_absolute_url }}">انصراف</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}ثبت حضور{% endblock %}
+{% block content %}
+<div class="card form-card" style="text-align:center">
+  <h2>ثبت حضور</h2>
+  <p class="muted">{{ event.title }}</p>
+  <h1>{{ reg.user.display_name }}</h1>
+  <p class="muted ltr">{{ reg.user.email }}</p>
+  {% if not reg.is_confirmed %}
+    <div class="alert error">این ثبت‌نام لغو شده است؛ ورود مجاز نیست.</div>
+  {% elif reg.checked_in_at %}
+    <div class="alert warning">حضور قبلاً در {{ reg.checked_in_at|jdatetime }} ثبت شده است.</div>
+  {% else %}
+    <form method="post">{% csrf_token %}<button class="btn ok block" type="submit">تأیید ورود</button></form>
+  {% endif %}
+  <p style="margin-top:1rem"><a href="{% url 'registrations:attendees' event.pk %}">لیست شرکت‌کنندگان</a></p>
+</div>
+{% endblock %}

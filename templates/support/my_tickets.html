@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}تیکت‌های من{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>تیکت‌های من</h1>
+  <a class="btn" href="{% url 'support:contact' %}">+ تیکت جدید</a>
+</div>
+{% if tickets %}
+  <div class="ticket-list">
+    {% for t in tickets %}
+      <a class="card ticket-item" href="{% url 'support:ticket' t.ticket_no %}">
+        <div class="row spread">
+          <strong class="ltr">{{ t.ticket_no }}</strong>
+          <span class="badge {{ t.status }}">{{ t.get_status_display }}</span>
+        </div>
+        <div class="ticket-subject">{{ t.subject }}</div>
+        <div class="meta">ثبت‌شده در {{ t.created_at|jdatetime }}</div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">هنوز تیکتی ثبت نکرده‌اید. <a href="{% url 'support:contact' %}">یک تیکت جدید بسازید</a>.</div>
+{% endif %}
+{% endblock %}

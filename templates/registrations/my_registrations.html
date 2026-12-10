@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}ثبت‌نام‌های من{% endblock %}
+{% block content %}
+<div class="page-head"><h1>ثبت‌نام‌های من</h1></div>
+{% if registrations %}
+<div class="table-wrap">
+<table class="stack">
+  <thead><tr><th>رویداد</th><th>زمان برگزاری</th><th>وضعیت ثبت‌نام</th><th>حضور</th><th></th></tr></thead>
+  <tbody>
+  {% for r in registrations %}
+    <tr>
+      <td><a href="{{ r.event.get_absolute_url }}">{{ r.event.title }}</a></td>
+      <td>{{ r.event.start_at|jdatetime }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td>{% if r.checked_in_at %}{{ r.checked_in_at|jdatetime }}{% else %}—{% endif %}</td>
+      <td>{% if r.is_confirmed %}<a class="btn small" href="{{ r.get_ticket_url }}">بلیت / QR</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <div class="card empty">هنوز در رویدادی ثبت‌نام نکرده‌اید. <a href="{% url 'events:list' %}">رویدادها را ببینید</a></div>
+{% endif %}
+{% endblock %}

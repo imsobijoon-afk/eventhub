@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load jalali %}
+{% block title %}بلیت {{ event.title }}{% endblock %}
+{% block content %}
+<div class="card ticket">
+  <h2>{{ event.title }}</h2>
+  <p class="muted">{{ event.start_at|jdatetime }} · {{ event.location }}</p>
+  <p>دارنده: <b>{{ reg.user.display_name }}</b></p>
+  {% if reg.is_confirmed %}
+    <img class="qr" src="{% url 'registrations:qr' reg.token %}" alt="QR Code ورود">
+    <p class="help">این QR را هنگام ورود به برگزارکننده نشان دهید.</p>
+    <p>کد بلیت: <span class="code">{{ reg.token }}</span></p>
+    {% if reg.checked_in_at %}<div class="alert success">حضور شما در {{ reg.checked_in_at|jdatetime }} ثبت شده است.</div>{% endif %}
+  {% else %}
+    <div class="alert error">این ثبت‌نام لغو شده است.</div>
+  {% endif %}
+  <a class="btn secondary" href="{{ event.get_absolute_url }}">بازگشت به رویداد</a>
+</div>
+{% endblock %}
