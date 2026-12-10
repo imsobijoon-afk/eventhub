@@ -130,6 +130,8 @@ class Command(BaseCommand):
                 organizer=organizers[spec["organizer"]], start_at=start, end_at=start + timedelta(hours=spec["hours"]),
             ))
             if not created:
+                if not event.poster:  # بنر گم‌شده را دوباره می‌سازیم
+                    event.poster.save(f"demo-{event.pk}.jpg", ContentFile((BANNER_DIR / spec["banner"]).read_bytes()))
                 continue
 
             # بنر موضوعی را ذخیره می‌کنیم؛ سپس تاریخ ثبت‌نام را به گذشته برمی‌گردانیم
