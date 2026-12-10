@@ -60,7 +60,7 @@ def event_list(request):
         "statuses": Event.Status.choices,
         "filters": {"q": q, "category": category, "kind": kind, "status": status, "when": when, "free": get("free")},
         "querystring": params.urlencode(),
-        "my_ids": my_event_ids(request.user, page.object_list.values("pk")),
+        "my_ids": my_event_ids(request.user, [e.pk for e in page.object_list]),
     }
     return render(request, "events/event_list.html", ctx)
 
